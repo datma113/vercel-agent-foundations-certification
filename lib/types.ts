@@ -3,7 +3,11 @@ export type OrderStatus =
   | "paid"
   | "shipped"
   | "delivered"
+  | "fulfilled"
   | "cancelled";
+
+/** The store API only accepts returns for fulfilled orders. */
+export const RETURNABLE_ORDER_STATUS: OrderStatus = "fulfilled";
 export type ReturnStatus = "pending" | "approved" | "rejected" | "processed";
 export type ReturnDecision = "approved" | "rejected" | null;
 

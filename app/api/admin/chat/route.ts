@@ -1,16 +1,15 @@
-/**
- * This is where the admin chat API route will live.
- *
- * During the workshop you'll wire this up to the workflow in
- * `lib/workflows/admin-chat-flow.ts` using `start()` from `workflow/api` and
- * `createUIMessageStreamResponse` from `ai`. The chat panel in
- * `components/admin-agent-chat.tsx` posts here once you wire it up with `useChat`.
- *
- * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/admin-setup
- */
+import { start } from "workflow/api";
+import { badChatRequest, readChatMessages, runStreamResponse } from "@/lib/chat-route";
+import { adminChatFlow } from "@/lib/workflows/admin-chat-flow";
 
-export const POST = async () =>
-  new Response(
-    "Not implemented yet — finish the Admin Agent Setup workshop step to enable this route.",
-    { status: 501 },
-  );
+/**
+ * Starts a durable admin-agent turn. Only reachable with the admin cookie:
+ * proxy.ts guards /api/admin/* together with the /admin dashboard.
+ */
+export async function POST(request: Request) {
+  const messages = await readChatMessages(request);
+  if (!messages) return badChatRequest();
+
+  const run = await start(adminChatFlow, [messages]);
+  return runStreamResponse(run.readable, run.runId);
+}

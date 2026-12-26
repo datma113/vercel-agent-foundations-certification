@@ -14,6 +14,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // The admin agent's API is as sensitive as the dashboard: reject instead of
+  // redirecting so the chat client gets a clear error.
+  if (pathname.startsWith("/api/admin")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const url = request.nextUrl.clone();
   url.pathname = "/admin/login";
   url.search = "";
@@ -21,5 +27,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };

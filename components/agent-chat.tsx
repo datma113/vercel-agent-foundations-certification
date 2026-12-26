@@ -1,58 +1,53 @@
 "use client";
 
-/**
- * Welcome! This is the chat panel you will edit for the workshop!
- *
- * During the workshop you'll connect it to a real agent: swap the
- * local `useState` for `useChat` from the AI SDK, point the form
- * at `sendMessage`, and render each message's `parts` inside
- * `<ConversationContent>`.
- *
- * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/chat-agent
- */
-import { useState } from "react";
-import {
-  Conversation,
-  ConversationContent,
-  ConversationScrollButton,
-} from "@/components/ai-elements/conversation";
-import {
-  PromptInput,
-  PromptInputBody,
-  PromptInputFooter,
-  type PromptInputMessage,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputTools,
-} from "@/components/ai-elements/prompt-input";
+import { ShoppingBag } from "lucide-react";
+import { renderShoppingPart } from "@/components/agent/shopping-parts";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { ClientOnly } from "@/components/chat/client-only";
+import { useDurableChat } from "@/components/chat/use-durable-chat";
+import type { ShoppingAgentUIMessage } from "@/lib/agent";
 
+const SUGGESTIONS = [
+  "Show me hoodies",
+  "What categories do you have?",
+  "I'd like to return an order",
+] as const;
+
+/** Storefront chat panel, connected to the durable shopping agent. */
 export function AgentChat() {
-  const [input, setInput] = useState("");
+  // The conversation is restored from localStorage, which only exists in the
+  // browser; rendering it on the server would cause a hydration mismatch.
+  return (
+    <ClientOnly>
+      <ShoppingChat />
+    </ClientOnly>
+  );
+}
 
-  const handleSubmit = (message: PromptInputMessage) => {};
+function ShoppingChat() {
+  const { messages, status, error, sendMessage, stop, reset } =
+    useDurableChat<ShoppingAgentUIMessage>({
+      api: "/api/chat",
+      storageKey: "ship-it-shop:shopping-chat",
+    });
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <Conversation className="flex-1">
-        <ConversationContent>{null}</ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>
-
-      <div className="border-t p-3">
-        <PromptInput onSubmit={handleSubmit}>
-          <PromptInputBody>
-            <PromptInputTextarea
-              value={input}
-              onChange={(e) => setInput(e.currentTarget.value)}
-              placeholder="Ask the agent"
-            />
-          </PromptInputBody>
-          <PromptInputFooter>
-            <PromptInputTools />
-            <PromptInputSubmit status="ready" disabled={!input.trim()} />
-          </PromptInputFooter>
-        </PromptInput>
-      </div>
-    </div>
+    <ChatPanel
+      label="Shopping assistant conversation"
+      messages={messages}
+      status={status}
+      error={error}
+      onSend={(text) => sendMessage({ text })}
+      onStop={stop}
+      onReset={reset}
+      renderPart={renderShoppingPart}
+      placeholder="Ask about products or returns…"
+      emptyState={{
+        title: "How can I help you shop?",
+        description: "Find products, compare items, or start a return.",
+        icon: <ShoppingBag className="size-6" aria-hidden />,
+      }}
+      suggestions={SUGGESTIONS}
+    />
   );
 }
