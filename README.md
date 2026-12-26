@@ -5,6 +5,8 @@ Two AI agents for the Ship It Shop storefront, built for the Vercel **Agent Foun
 - **Shopping agent** (storefront chat, robot icon in the header): finds products, explains them, and files returns.
 - **Store admin agent** (`/admin`): investigates support, returns, inventory and sales, computes results in Vercel Sandbox, and keeps persistent memory.
 
+**Live demo:** <https://vercel-agent-foundations-certificat-eta-six.vercel.app>
+
 Both use the **AI SDK** (`WorkflowAgent`) with **AI Elements** chat UIs, route model calls through **Vercel AI Gateway**, and run as **durable Vercel Workflows**.
 
 ## Setup

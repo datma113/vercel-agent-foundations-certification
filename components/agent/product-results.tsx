@@ -9,6 +9,7 @@ import {
 } from "@/components/chat/tool-states";
 import type { ShoppingPart } from "@/components/agent/shopping-parts";
 import { formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ProductSummary } from "@/lib/tools";
 import { ShoppingToolPart } from "@/lib/agent";
 
@@ -39,7 +40,8 @@ export function ProductResults({ part }: { part: SearchPart }) {
 
   return (
     <section aria-label="Product results" className="w-full">
-      <ul className="grid grid-cols-2 gap-2">
+      {/* A single result gets the full width instead of half a grid. */}
+      <ul className={cn("grid gap-2", result.products.length > 1 && "grid-cols-2")}>
         {result.products.map((product) => (
           <li key={product.id}>
             <ProductTile product={product} />
